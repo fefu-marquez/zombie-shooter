@@ -12,6 +12,7 @@ public class Player : MonoBehaviour
     public GameObject bulletPrefab;
     public Transform bulletSpawnOrigin;
     public float fireCooldown = 0.2f;
+    public float fireCooldownWhileAiming = 1.0f;
 
     public TextMeshProUGUI scoreText;
     private int score = 0;
@@ -25,6 +26,8 @@ public class Player : MonoBehaviour
     }
     private float fireCooldownTimer = 0f;
     private Animator animator;
+    private GameObject aimingAt;
+    private bool isAiming = false;
 
     public void AddScore(int points)
     {
@@ -48,18 +51,38 @@ public class Player : MonoBehaviour
         if (shoot.action.IsPressed() && fireCooldownTimer <= 0f)
         {
             Shoot();
-            fireCooldownTimer = fireCooldown;
+
+            if (isAiming)
+            {
+                fireCooldownTimer = fireCooldownWhileAiming;
+            }
+            else 
+            {
+                fireCooldownTimer = fireCooldown;
+            }
+        }
+
+        if (aim.action.IsPressed())
+        {
+            isAiming = true;
+            Aim();
+        } else
+        {
+            isAiming = false;
+            ResetAim();
         }
     }
 
     // Update is called once per frame
     void FixedUpdate()
-    {
+    { 
         Move();
     }
 
     void Move()
     {
+        if (isAiming) return;
+
         Vector2 direction = move.action.ReadValue<Vector2>();
 
         if (direction != Vector2.zero)
@@ -99,5 +122,62 @@ public class Player : MonoBehaviour
     {
         GameObject bullet = Instantiate(bulletPrefab, bulletSpawnOrigin.position, Quaternion.identity);
         bullet.GetComponent<Bullet>().direction = aimingDirection;
+    }
+
+    void Aim()
+    {
+        rb.linearVelocity = Vector2.zero;
+        animator.SetBool("IsAiming", true);
+
+        if (aimingAt == null)
+        {
+            GameObject zombie = FindClosestZombie();
+
+            if (zombie != null)
+            {
+                zombie.GetComponent<Zombie>().SetAsBeingAimed();
+                aimingAt = zombie;
+            }
+        }
+
+        UpdateAim();
+    }
+
+    private void UpdateAim()
+    {
+        if (aimingAt == null) return;
+        Vector2 direction = aimingAt.transform.position - transform.position;
+        aimingDirection = direction.normalized;
+
+        FlipSprite();
+    }
+
+    void ResetAim()
+    {
+        animator.SetBool("IsAiming", false);
+
+        if (aimingAt != null)
+        {
+            aimingAt.GetComponent<Zombie>().ResetAsBeingAimed();
+            aimingDirection = facingDirection.normalized;
+            aimingAt = null;
+        }
+    }
+
+    private GameObject FindClosestZombie()
+    {
+        GameObject[] zombies = GameObject.FindGameObjectsWithTag("Enemies");
+        GameObject closestZombie = null;
+        float closestDistance = Mathf.Infinity;
+        foreach (GameObject zombie in zombies)
+        {
+            float distance = Vector2.Distance(transform.position, zombie.transform.position);
+            if (distance < closestDistance)
+            {
+                closestDistance = distance;
+                closestZombie = zombie;
+            }
+        }
+        return closestZombie;
     }
 }

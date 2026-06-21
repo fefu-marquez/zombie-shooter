@@ -5,6 +5,7 @@ public class Zombie : MonoBehaviour
 {
     public float speed = 2f;
     public int scoreValue = 1;
+    public GameObject target;
     private Transform player;
     private Rigidbody2D rb;
     private Animator animator;
@@ -110,5 +111,14 @@ public class Zombie : MonoBehaviour
                 playerScript.AddScore(scoreValue);
             }
         }
+    }
+
+    public void SetAsBeingAimed()
+    {
+        target.SetActive(true);
+    }
+    public void ResetAsBeingAimed()
+    {
+        target.SetActive(false);
     }
 }
