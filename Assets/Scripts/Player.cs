@@ -8,6 +8,7 @@ public class Player : MonoBehaviour
 
     public InputActionReference move;
     public InputActionReference shoot;
+    public InputActionReference aim;
     public GameObject bulletPrefab;
     public Transform bulletSpawnOrigin;
     public float fireCooldown = 0.2f;
@@ -17,7 +18,11 @@ public class Player : MonoBehaviour
     public int Score => score;
 
     private Rigidbody2D rb;
-    private Vector2 facingDirection = Vector2.left;
+    private Vector2 aimingDirection = Vector2.left;
+    private Vector2 facingDirection
+    {
+        get => new Vector2(aimingDirection.x, 0);
+    }
     private float fireCooldownTimer = 0f;
     private Animator animator;
 
@@ -60,7 +65,7 @@ public class Player : MonoBehaviour
         if (direction != Vector2.zero)
         {
             SetAnimationWalk();
-            facingDirection = new Vector2(direction.x, 0);
+            aimingDirection = direction;
         }
         else
         {
@@ -93,6 +98,6 @@ public class Player : MonoBehaviour
     void Shoot()
     {
         GameObject bullet = Instantiate(bulletPrefab, bulletSpawnOrigin.position, Quaternion.identity);
-        bullet.GetComponent<Bullet>().direction = facingDirection;
+        bullet.GetComponent<Bullet>().direction = aimingDirection;
     }
 }

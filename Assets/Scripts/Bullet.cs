@@ -7,21 +7,23 @@ public class Bullet : MonoBehaviour
     public Vector2 direction = Vector2.left;
 
     private Rigidbody2D rb;
-    private bool enabled = true;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
         rb = GetComponent<Rigidbody2D>();
 
-        rb.linearVelocity = direction * speed;
+        RotateBulletToFaceDirection();
 
-        // Rotate sprite based on direction
-        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
-        transform.rotation = Quaternion.Euler(0, 0, angle);
+        rb.linearVelocity = direction.normalized * speed;
     }
 
-    // Update is called once per frame
+    private void RotateBulletToFaceDirection()
+    {
+        float angle = Mathf.Atan2(direction.y, direction.x) * Mathf.Rad2Deg;
+        Quaternion targetRotation = Quaternion.Euler(0, 0, angle);
+        transform.rotation = targetRotation;
+    }
+
     void FixedUpdate()
     {
         Move();
@@ -43,11 +45,7 @@ public class Bullet : MonoBehaviour
         {
             if (collision.gameObject.CompareTag("Enemies"))
             {
-                rb.angularVelocity = 2000;
-                rb.linearVelocity += new Vector2(0, Random.Range(-1, 1));
-
-                // Disable the bullet so it doesn't function anymore
-                enabled = false;
+                Destroy(gameObject);
             }
         }
 
