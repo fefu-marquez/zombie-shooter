@@ -83,6 +83,7 @@ public class Zombie : MonoBehaviour
             {
                 AddScoreToPlayer();
                 animator.SetBool("IsDead", true);
+                GetComponent<AudioSource>().Play();
                 isDead = true;
             }
             else if (HasHittedPlayer(collision)) {
